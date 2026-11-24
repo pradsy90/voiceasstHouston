@@ -1,6 +1,3 @@
-# --- Constants ---
-#SERPAPI_KEY= os.getenv("SERPAPI_KEY")
-#SERPAPI_KEY = "75bbd10923d49f9dd829c7fd14312f2122a67def86247880647d5eaf2ddf4cbd"
 import os
 import re
 import serpapi
