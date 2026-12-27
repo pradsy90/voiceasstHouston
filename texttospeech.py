@@ -1,5 +1,6 @@
 import asyncio
 import os
+import config
 import azure.cognitiveservices.speech as speechsdk
 
 class convert:

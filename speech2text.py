@@ -2,7 +2,7 @@ import azure.cognitiveservices.speech as speechsdk
 import os
 from azure.cognitiveservices.speech import AudioConfig,ResultFuture
 import re
-
+import config
 
 def from_mic():
     audio_config = AudioConfig(device_name="<device id>");

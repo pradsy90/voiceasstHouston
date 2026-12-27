@@ -1,10 +1,11 @@
-import os
+import config  # must be first: loads .env before the keys are read
 import re
+
 import serpapi
 from openai import OpenAI
 
-SERPAPI_KEY = os.getenv("SERPAPI_KEY")
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+SERPAPI_KEY = config.os.getenv("SERPAPI_KEY")
+client = OpenAI(api_key=config.require("OPENAI_API_KEY"))
 
 MODEL = "gpt-5.6-sol"
 FAST_MODEL = "gpt-5.6-sol"  # try "gpt-5.6-luna" for faster classification
@@ -45,8 +46,13 @@ def requires_live_data(question):
 
 
 def search_serpapi(query):
+    if not SERPAPI_KEY:
+        print("SerpAPI: SERPAPI_KEY is not set")
+        return ""
     params = {"engine": "google", "q": query, "api_key": SERPAPI_KEY}
     results = serpapi.GoogleSearch(params).get_dict()
+    if "error" in results:
+        print(f"SerpAPI error: {results['error']}")
     snippets = [r["snippet"] for r in results.get("organic_results", []) if "snippet" in r]
     return "\n".join(snippets)
 
