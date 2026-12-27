@@ -18,38 +18,47 @@
 <script>
     const img = document.getElementById("avatarImg");
     const statusDiv = document.getElementById("status");
+    const spokenDiv = document.getElementById("spokenText");
+
+    function setStatus(text, color) {
+        statusDiv.innerText = text;
+        statusDiv.style.color = color;
+    }
+
+    function showIdle() {
+        img.src = "idle.jpg?cacheBust=" + new Date().getTime();
+        spokenDiv.innerText = "";
+    }
 
     function connectToWebSocket() {
         const ws = new WebSocket('ws://localhost:8765');
 
         ws.onopen = () => {
             console.log("🌐 Connected to Python WebSocket server!");
-            statusDiv.innerText = "🟢 Connected to avatar!";
+            setStatus("🟢 Connected to avatar!", "#00FF00");
         };
 
         ws.onmessage = (event) => {
             console.log("📡 Received message:", event.data);
-            // NEW: Show any text message
             if (event.data.startsWith('text:')) {
-             const txt = event.data.substring(5);
-                document.getElementById('spokenText').innerText = "🗣️ " + txt;
+                spokenDiv.innerText = "🗣️ " + event.data.substring(5);
             } else if (event.data === 'start') {
                 img.src = "talking.gif?cacheBust=" + new Date().getTime();
-                statusDiv.innerText = "💬 Speaking...";
+                setStatus("💬 Speaking...", "#00FF00");
             } else if (event.data === 'stop') {
-                img.src = "idle.jpg?cacheBust=" + new Date().getTime();
-                statusDiv.innerText = "🟢 Idle, connected to avatar!";
-                document.getElementById('spokenText').innerText = "";
+                showIdle();
+                setStatus("🟢 Idle, connected to avatar!", "#00FF00");
             }
         };
 
         ws.onerror = (error) => {
-            console.error("💥 WebSocket error:", error);
-            statusDiv.innerText = "❌ WebSocket error!";
+            console.error("💥 WebSocket error:", error);  // onclose follows and updates the display
         };
 
         ws.onclose = () => {
             console.warn("⚠️ WebSocket closed. Trying again in 3 seconds...");
+            showIdle();
+            setStatus("🟠 Disconnected, reconnecting...", "#FFA500");
             setTimeout(connectToWebSocket, 3000);
         };
     }

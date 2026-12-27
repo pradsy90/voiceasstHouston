@@ -21,6 +21,12 @@ def _ask(messages, model=MODEL, max_tokens=800):
     return (r.choices[0].message.content or "").strip()
 
 
+def plain(text):
+    """Strip markdown so answers read and sound like speech."""
+    text = re.sub(r"[*`#]+", "", text)
+    text = re.sub(r"^\s*[-•]\s+", "", text, flags=re.M)
+    return re.sub(r"\n{2,}", "\n", text).strip()
+
 def extract_question(prompt):
     """Pull the bare question out of the <Question> wrapper."""
     m = re.search(r"<Question>(.*?)</Question>", prompt, re.S)
@@ -60,11 +66,13 @@ def search_serpapi(query):
 def summarize_with_gpt(text, question):
     return _ask(
         [
-            {"role": "system", "content": "Answer the question concisely using these Google search results. Under 1000 characters."},
+            {"role": "system", "content": "Answer the question using these Google search results. "
+                                          "Reply in 3 or 4 plain spoken sentences, under 450 characters. No markdown, bullets or lists. "
+                                          "Do not say 'according to the results'."},
             {"role": "user", "content": f"Question: {question}\n\n{text}"},
         ],
-        MODEL, 1000,
-    )[:1000]
+        MODEL, 500,
+    )
 
 
 def return_answer(prompt):

@@ -1,0 +1,7 @@
+azure-cognitiveservices-speech
+openai
+google-search-results==2.4.2
+streamlit
+psutil
+websockets
+python-dotenv
